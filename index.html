@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Synth LFO - Login</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+<!-- PANTALLA DE LOGIN (visible inicialmente) -->
+<div id="login-screen" class="login-screen">
+  <div class="login-container">
+    <h2>POL'S SYNTH MG1</h2>
+    <p class="subtitle">Inicia sesión para usar el sintetizador</p>
+    
+    <div id="login-form" class="auth-form">
+      <h3>Iniciar Sesión</h3>
+      <div class="form-group">
+        <label for="login-email">Email:</label>
+        <input type="email" id="login-email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label for="login-password">Contraseña:</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button id="login-btn" class="auth-btn">Iniciar Sesión</button>
+      <p class="auth-toggle">¿No tienes cuenta? <a href="#" id="show-register">Regístrate</a></p>
+      <p id="login-error" class="error-message"></p>
+    </div>
+    
+    <div id="register-form" class="auth-form" style="display: none;">
+      <h3>Crear Cuenta</h3>
+      <div class="form-group">
+        <label for="register-email">Email:</label>
+        <input type="email" id="register-email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label for="register-password">Contraseña:</label>
+        <input type="password" id="register-password" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label for="register-confirm">Confirmar Contraseña:</label>
+        <input type="password" id="register-confirm" placeholder="Repite la contraseña">
+      </div>
+      <button id="register-btn" class="auth-btn">Crear Cuenta</button>
+      <p class="auth-toggle">¿Ya tienes cuenta? <a href="#" id="show-login">Inicia Sesión</a></p>
+      <p id="register-error" class="error-message"></p>
+    </div>
+  </div>
+</div>
+
+<!-- SINTETIZADOR (oculto inicialmente) -->
+<div id="synth-screen" class="wrapper" style="display: none;">
+
+<header>
+  <h2>POL'S SYNTH MG1</h2>
+
+  <div class="user-info">
+    <span id="user-email"></span>
+    <button id="logout-btn" class="logout-btn">Cerrar Sesión</button>
+  </div>
+
+  <div class="column volume-slider">
+    <span>Volume</span>
+    <input type="range" id="master-volume" min="0" max="1" value="0.5" step="any">
+  </div>
+</header>
+
+<!-- VISUALIZERS -->
+<canvas id="timeCanvas" width="500" height="150"></canvas>
+<canvas id="freqCanvas" width="500" height="150"></canvas>
+
+<!-- FILTER TOGGLES -->
+<div class="filter-toggles">
+  <label><input type="checkbox" id="lpf-toggle" checked> LPF</label>
+  <label><input type="checkbox" id="hpf-toggle" checked> HPF</label>
+</div>
+
+<!-- OCTAVE -->
+<div class="column octave-control">
+  <label for="octave-select">Octave</label>
+  <select id="octave-select">
+    <option value="1">C1</option>
+    <option value="2">C2</option>
+    <option value="3" selected>C3</option>
+    <option value="4">C4</option>
+    <option value="5">C5</option>
+  </select>
+</div>
+
+<!-- FILTER CONTROLS -->
+<div class="filter-controls">
+  <h3>FILTERS</h3>
+
+  <label>
+    LPF Cutoff
+    <input type="range" id="lpf-cutoff" min="100" max="20000" value="8000">
+  </label>
+
+  <label>
+    HPF Cutoff
+    <input type="range" id="hpf-cutoff" min="20" max="5000" value="20">
+  </label>
+</div>
+
+<!-- SYNTH CONTROLS -->
+<section class="synth-controls">
+
+  <!-- OSC 1 -->
+  <div class="osc">
+    <h4>OSC 1</h4>
+    <label><input type="checkbox" id="osc1-on" checked> </label>
+
+    <label>
+      <select id="osc1-wave">
+        <option value="sine">Sine</option>
+        <option value="sawtooth">Saw</option>
+        <option value="triangle">Triangle</option>
+        <option value="square">Square</option>
+      </select>
+    </label>
+
+    <label>
+      Vol
+      <input type="range" id="osc1-vol" class="knob" min="0" max="1" step="0.01" value="0.5">
+    </label>
+  </div>
+
+  <!-- OSC 2 -->
+  <div class="osc">
+    <h4>OSC 2</h4>
+    <label><input type="checkbox" id="osc2-on" checked> </label>
+
+    <label>
+      <select id="osc2-wave">
+        <option value="sine">Sine</option>
+        <option value="sawtooth">Saw</option>
+        <option value="triangle">Triangle</option>
+        <option value="square">Square</option>
+      </select>
+    </label>
+
+    <label>
+      Vol
+      <input type="range" id="osc2-vol" class="knob" min="0" max="1" step="0.01" value="0.5">
+    </label>
+  </div>
+
+  <!-- OSC 3 -->
+  <div class="osc">
+    <h4>OSC 3</h4>
+    <label><input type="checkbox" id="osc3-on" checked> </label>
+
+    <label>
+      <select id="osc3-wave">
+        <option value="sine">Sine</option>
+        <option value="sawtooth">Saw</option>
+        <option value="triangle">Triangle</option>
+        <option value="square">Square</option>
+      </select>
+    </label>
+
+    <label>
+      Vol
+      <input type="range" id="osc3-vol" class="knob" min="0" max="1" step="0.01" value="0.5">
+    </label>
+  </div>
+
+  <!-- LFO EFFECTS -->
+  <div class="lfo-effects">
+    <h3>LFO EFFECTS</h3>
+    
+    <!-- Selector de efecto -->
+    <label>
+      Effect Type
+      <select id="lfo-type">
+        <option value="vibrato">Vibrato</option>
+        <option value="tremolo">Tremolo</option>
+        <option value="flanger">Flanger</option>
+      </select>
+    </label>
+
+    <!-- Frecuencia LFO -->
+    <label>
+      Rate (Hz)
+      <input type="range" id="lfo-rate" class="knob" min="0.1" max="20" step="0.1" value="5">
+      <span id="rate-value">5.0</span>
+    </label>
+
+    <!-- Profundidad -->
+    <label>
+      Depth
+      <input type="range" id="lfo-depth" class="knob" min="0" max="1" step="0.01" value="0.3">
+      <span id="depth-value">0.30</span>
+    </label>
+
+    <!-- Parámetro específico para Flanger -->
+    <label class="flanger-param">
+      Feedback
+      <input type="range" id="flanger-feedback" class="knob" min="0" max="0.9" step="0.05" value="0.5">
+      <span id="feedback-value">0.50</span>
+    </label>
+
+    <!-- Toggle On/Off -->
+    <label class="lfo-toggle">
+      <input type="checkbox" id="lfo-on" checked> LFO On
+    </label>
+  </div>
+
+</section>
+
+<!-- PIANO KEYS -->
+<ul class="piano-keys">
+  <li class="key white" data-key="a"><span>a</span></li>
+  <li class="key black" data-key="w"><span>w</span></li>
+  <li class="key white" data-key="s"><span>s</span></li>
+  <li class="key black" data-key="e"><span>e</span></li>
+  <li class="key white" data-key="d"><span>d</span></li>
+  <li class="key white" data-key="f"><span>f</span></li>
+  <li class="key black" data-key="t"><span>t</span></li>
+  <li class="key white" data-key="g"><span>g</span></li>
+  <li class="key black" data-key="y"><span>y</span></li>
+  <li class="key white" data-key="h"><span>h</span></li>
+  <li class="key black" data-key="u"><span>u</span></li>
+  <li class="key white" data-key="j"><span>j</span></li>
+  <li class="key white" data-key="k"><span>k</span></li>
+  <li class="key black" data-key="o"><span>o</span></li>
+  <li class="key white" data-key="l"><span>l</span></li>
+  <li class="key black" data-key="p"><span>p</span></li>
+  <li class="key white" data-key=";"><span>;</span></li>
+</ul>
+
+</div>
+</body>
+</html>
